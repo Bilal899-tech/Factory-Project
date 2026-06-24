@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>It's Your Factory Report — Muhammad Bilal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;overflow-x:hidden;min-height:100vh}
+
+/* MACHINE */
+.machine-body{background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:2px solid #334155;border-radius:24px;position:relative;overflow:hidden}
+.machine-body::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22d3ee);border-radius:24px 24px 0 0}
+
+/* GEARS */
+.gear{position:absolute;border-radius:50%;border:3px solid #475569}
+.gear::before{content:'';position:absolute;inset:6px;border-radius:50%;border:2px dashed #334155}
+.gear.running{animation:spin var(--speed) linear infinite}
+.gear.running.reverse{animation:spin-reverse var(--speed) linear infinite}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes spin-reverse{0%{transform:rotate(360deg)}100%{transform:rotate(0deg)}}
+
+/* GAUGE */
+.gauge-ring{fill:none;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease}
+
+/* DIAL */
+.dial{width:120px;height:120px;border-radius:50%;background:conic-gradient(from 220deg,#1e293b 0deg,#334155 280deg);border:3px solid #475569;position:relative;cursor:grab;box-shadow:0 0 20px rgba(0,0,0,0.3),inset 0 0 20px rgba(0,0,0,0.2)}
+.dial:active{cursor:grabbing}
+.dial::after{content:'';position:absolute;top:50%;left:50%;width:8px;height:40px;background:linear-gradient(180deg,#f59e0b,#ef4444);border-radius:4px;transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--rotation,0deg));transition:transform 0.1s ease}
+.dial-center{position:absolute;top:50%;left:50%;width:16px;height:16px;background:#1e293b;border:2px solid #475569;border-radius:50%;transform:translate(-50%,-50%);z-index:2}
+
+/* BUTTONS */
+.btn-power{width:64px;height:64px;border-radius:50%;border:3px solid #334155;background:#1e293b;cursor:pointer;position:relative;transition:all 0.3s ease;display:flex;align-items:center;justify-content:center}
+.btn-power:hover{border-color:#3b82f6;box-shadow:0 0 20px rgba(59,130,246,0.3)}
+.btn-power.active{border-color:#22c55e;background:#052e16;box-shadow:0 0 25px rgba(34,197,94,0.4)}
+.btn-power.stopped{border-color:#ef4444;background:#450a0a;box-shadow:0 0 25px rgba(239,68,68,0.4)}
+
+.btn-emergency{width:80px;height:80px;border-radius:50%;border:4px solid #dc2626;background:linear-gradient(180deg,#991b1b,#7f1d1d);cursor:pointer;box-shadow:0 0 20px rgba(220,38,38,0.3);transition:all 0.2s ease}
+.btn-emergency:hover{box-shadow:0 0 30px rgba(220,38,38,0.6);transform:scale(1.05)}
+.btn-emergency:active{transform:scale(0.95)}
+
+/* ALERT */
+.alert-banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:100;padding:12px 24px;border-radius:12px;font-weight:600;font-size:0.875rem;opacity:0;transition:all 0.3s ease;pointer-events:none}
+.alert-banner.show{opacity:1;pointer-events:auto}
+.alert-danger{background:#450a0a;border:1px solid #dc2626;color:#fca5a5;box-shadow:0 0 30px rgba(220,38,38,0.3)}
+.alert-warning{background:#451a03;border:1px solid #d97706;color:#fcd34d;box-shadow:0 0 30px rgba(217,119,6,0.3)}
+.alert-ok{background:#052e16;border:1px solid #22c55e;color:#86efac;box-shadow:0 0 30px rgba(34,197,94,0.3)}
+
+/* PIPE */
+.pipe{background:linear-gradient(90deg,#1e293b,#334155,#1e293b);border:1px solid #475569;border-radius:8px;position:relative}
+.pipe-flow{position:absolute;top:2px;bottom:2px;left:0;width:0;background:linear-gradient(90deg,transparent,#06b6d4,transparent);border-radius:8px;transition:width 0.3s ease}
+.pipe-flow.active{animation:flowPipe 2s linear infinite}
+@keyframes flowPipe{0%{width:0;left:0}50%{width:60%}100%{width:0;left:100%}}
+
+/* STEAM */
+.steam{position:absolute;width:8px;height:8px;background:rgba(148,163,184,0.3);border-radius:50%;filter:blur(3px);animation:steamRise 2s ease-out infinite}
+@keyframes steamRise{0%{opacity:0.6;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-40px) scale(2.5)}}
+
+/* DATA STREAM */
+.data-stream{font-family:'JetBrains Mono',monospace;font-size:10px;color:#334155;line-height:1.4;max-height:120px;overflow:hidden;opacity:0.5}
+
+/* POWER BAR */
+.power-bar{height:8px;background:#1e293b;border-radius:99px;border:1px solid #334155;overflow:hidden}
+.power-fill{height:100%;border-radius:99px;transition:width 0.5s ease,background 0.5s ease}
+
+canvas{max-width:100%}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f172a}::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+</style>
+</head>
+<body class="p-4 md:p-8">
+
+<!-- SPLASH SCREEN -->
+<div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%);display:flex;align-items:center;justify-content:center;transition:opacity 0.8s ease">
+<div style="text-align:center">
+<div style="width:80px;height:80px;margin:0 auto 24px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:36px;animation:pulse-glow 1.5s ease-in-out infinite">⚙️</div>
+<h1 style="font-size:2rem;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.02em">It's Your Factory Report</h1>
+<p style="color:#94a3b8;font-size:0.875rem;margin-bottom:24px">Real-time sensors · Anomaly detection · Live control</p>
+<div style="width:200px;height:3px;background:#1e293b;border-radius:999px;margin:0 auto;overflow:hidden">
+<div id="splashBar" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#06b6d4);border-radius:999px;transition:width 0.3s ease"></div>
+</div>
+<p style="color:#64748b;font-size:0.7rem;margin-top:16px">By <strong style="color:#94a3b8">Muhammad Bilal</strong> · Open Source Project</p>
+</div>
+</div>
+<style>@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(59,130,246,0.3)}50%{box-shadow:0 0 40px rgba(59,130,246,0.6)}}</style>
+
+<!-- ALERT BANNER -->
+<div id="alertBanner" class="alert-banner"></div>
+
+<!-- HEADER -->
+<header class="max-w-6xl mx-auto mb-8">
+<div class="flex items-center gap-4 mb-2">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
+<span class="text-white font-bold text-lg">🏭</span>
+</div>
+<div>
+<h1 class="text-2xl md:text-3xl font-extrabold text-white">It's Your Factory Report</h1>
+<p class="text-xs text-slate-500">Real-time sensors · Anomaly detection · Muhammad Bilal</p>
+</div>
+<div class="ml-auto flex items-center gap-2">
+<div id="statusDot" class="w-3 h-3 rounded-full bg-red-500"></div>
+<span id="statusText" class="text-xs text-slate-400 font-medium">STOPPED</span>
+</div>
+</div>
+</header>
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+<!-- TOP ROW: MACHINE + CONTROLS -->
+<div class="grid lg:grid-cols-3 gap-6">
+
+<!-- MACHINE VISUAL -->
+<div class="lg:col-span-2 machine-body p-6 relative" style="min-height:420px;">
+<!-- Gears -->
+<div class="gear running" id="gear1" style="width:100px;height:100px;top:30px;left:40px;--speed:3s;"></div>
+<div class="gear running reverse" id="gear2" style="width:70px;height:70px;top:55px;left:120px;--speed:2s;"></div>
+<div class="gear running" id="gear3" style="width:50px;height:50px;top:20px;left:180px;--speed:1.5s;"></div>
+<div class="gear running reverse" id="gear4" style="width:80px;height:80px;top:160px;left:250px;--speed:2.5s;"></div>
+<div class="gear running" id="gear5" style="width:60px;height:60px;top:140px;left:340px;--speed:1.8s;"></div>
+
+<!-- Pipes -->
+<div class="pipe" style="position:absolute;top:120px;left:200px;width:120px;height:12px;">
+<div class="pipe-flow active" id="pipe1"></div>
+</div>
+<div class="pipe" style="position:absolute;top:200px;left:100px;width:180px;height:12px;">
+<div class="pipe-flow active" id="pipe2"></div>
+</div>
+<div class="pipe" style="position:absolute;top:280px;left:50px;width:350px;height:12px;">
+<div class="pipe-flow active" id="pipe3"></div>
+</div>
+
+<!-- Steam vents -->
+<div class="steam" style="top:60px;right:80px;animation-delay:0s"></div>
+<div class="steam" style="top:50px;right:95px;animation-delay:0.5s"></div>
+<div class="steam" style="top:70px;right:70px;animation-delay:1s"></div>
+
+<!-- Machine label -->
+<div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+<div class="text-xs text-slate-500 font-mono">MACHINE UNIT #001</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full" id="machineIndicator"></div>
+<span class="text-xs text-slate-500 font-mono" id="machineLabel">IDLE</span>
+</div>
+</div>
+
+<!-- Data stream -->
+<div class="absolute top-4 right-4 data-stream" id="dataStream"></div>
+</div>
+
+<!-- CONTROL PANEL -->
+<div class="space-y-4">
+
+<!-- POWER STATUS -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
+<div class="text-xs text-slate-500 font-mono mb-3">POWER OUTPUT</div>
+<div class="power-bar mb-2"><div class="power-fill" id="powerBar" style="width:0%;background:#22c55e"></div></div>
+<div class="flex justify-between text-xs text-slate-400">
+<span>0%</span>
+<span id="powerPercent" class="font-bold text-white text-sm">0%</span>
+<span>100%</span>
+</div>
+</div>
+
+<!-- POWER DIAL -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 flex flex-col items-center">
+<div class="text-xs text-slate-500 font-mono mb-4">POWER REGULATOR</div>
+<div class="dial" id="powerDial">
+<div class="dial-center"></div>
+</div>
+<div class="mt-4 text-center">
+<div class="text-2xl font-bold text-white" id="dialValue">0%</div>
+<div class="text-[10px] text-slate-500">Drag to adjust power</div>
+</div>
+<!-- Preset buttons -->
+<div class="grid grid-cols-4 gap-2 mt-4">
+<button onclick="setPower(0)" class="text-[10px] font-semibold py-1.5 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 transition">OFF</button>
+<button onclick="setPower(25)" class="text-[10px] font-semibold py-1.5 rounded-lg bg-slate-700 text-sky-400 hover:bg-slate-600 transition">25%</button>
+<button onclick="setPower(50)" class="text-[10px] font-semibold py-1.5 rounded-lg bg-slate-700 text-cyan-400 hover:bg-slate-600 transition">50%</button>
+<button onclick="setPower(100)" class="text-[10px] font-semibold py-1.5 rounded-lg bg-slate-700 text-amber-400 hover:bg-slate-600 transition">MAX</button>
+</div>
+</div>
+
+<!-- BUTTONS -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
+<div class="text-xs text-slate-500 font-mono mb-4">CONTROLS</div>
+<div class="flex items-center justify-center gap-6">
+<!-- Start/Stop -->
+<button class="btn-power active" id="btnPower" onclick="toggleMachine()">
+<svg id="iconPlay" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
+<svg id="iconStop" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+</button>
+<!-- Emergency Stop -->
+<button class="btn-emergency" onclick="emergencyStop()">
+<svg width="28" height="28" fill="none" stroke="white" stroke-width="3"><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+</button>
+</div>
+<div class="text-center mt-3">
+<button onclick="setPower(100);toggleMachine();" class="text-[10px] font-semibold py-2 px-4 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition w-full">FULL CAPACITY MODE</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- GAUGES ROW -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<!-- Temperature -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 text-center">
+<div class="text-xs text-slate-500 font-mono mb-3">TEMPERATURE</div>
+<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto">
+<circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="8"/>
+<circle cx="60" cy="60" r="50" fill="none" stroke="#ef4444" stroke-width="8" stroke-dasharray="314" stroke-dashoffset="314" class="gauge-ring" id="gaugeTemp" transform="rotate(-90 60 60)"/>
+<text x="60" y="58" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" id="gaugeTempVal">0</text>
+<text x="60" y="72" text-anchor="middle" fill="#64748b" font-size="9">°C</text>
+</svg>
+<div class="text-[10px] text-slate-500 mt-2">Normal: 40-50°C</div>
+</div>
+<!-- Pressure -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 text-center">
+<div class="text-xs text-slate-500 font-mono mb-3">PRESSURE</div>
+<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto">
+<circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="8"/>
+<circle cx="60" cy="60" r="50" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-dasharray="314" stroke-dashoffset="314" class="gauge-ring" id="gaugePress" transform="rotate(-90 60 60)"/>
+<text x="60" y="58" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" id="gaugePressVal">0</text>
+<text x="60" y="72" text-anchor="middle" fill="#64748b" font-size="9">kPa</text>
+</svg>
+<div class="text-[10px] text-slate-500 mt-2">Normal: 98-105 kPa</div>
+</div>
+<!-- Speed -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 text-center">
+<div class="text-xs text-slate-500 font-mono mb-3">SPEED</div>
+<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto">
+<circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="8"/>
+<circle cx="60" cy="60" r="50" fill="none" stroke="#22c55e" stroke-width="8" stroke-dasharray="314" stroke-dashoffset="314" class="gauge-ring" id="gaugeSpeed" transform="rotate(-90 60 60)"/>
+<text x="60" y="58" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" id="gaugeSpeedVal">0</text>
+<text x="60" y="72" text-anchor="middle" fill="#64748b" font-size="9">RPM</text>
+</svg>
+<div class="text-[10px] text-slate-500 mt-2">Normal: 1100-1300</div>
+</div>
+<!-- Vibration -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 text-center">
+<div class="text-xs text-slate-500 font-mono mb-3">VIBRATION</div>
+<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto">
+<circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="8"/>
+<circle cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="8" stroke-dasharray="314" stroke-dashoffset="314" class="gauge-ring" id="gaugeVib" transform="rotate(-90 60 60)"/>
+<text x="60" y="58" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" id="gaugeVibVal">0</text>
+<text x="60" y="72" text-anchor="middle" fill="#64748b" font-size="9">mm</text>
+</svg>
+<div class="text-[10px] text-slate-500 mt-2">Normal: 0.02-0.08</div>
+</div>
+</div>
+
+<!-- LIVE CHART -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
+<div class="flex items-center justify-between mb-4">
+<div class="text-xs text-slate-500 font-mono">LIVE SENSOR DATA</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse" id="liveDot"></div>
+<span class="text-[10px] text-slate-500" id="liveLabel">LIVE</span>
+</div>
+</div>
+<canvas id="liveChart" height="200"></canvas>
+</div>
+
+<!-- ANOMALY LOG -->
+<div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
+<div class="flex items-center justify-between mb-4">
+<div class="text-xs text-slate-500 font-mono">ANOMALY LOG</div>
+<div class="text-xs text-slate-500" id="anomalyCount">0 issues detected</div>
+</div>
+<div class="space-y-2 max-h-40 overflow-y-auto" id="anomalyLog">
+<div class="text-xs text-slate-600 text-center py-4">No anomalies yet — start the machine</div>
+</div>
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<footer style="text-align:center;padding:24px 0;margin-top:32px;border-top:1px solid #1e293b">
+<p style="color:#64748b;font-size:0.75rem">Open Source Factory Project by <strong style="color:#94a3b8">Muhammad Bilal</strong></p>
+<p style="color:#475569;font-size:0.65rem;margin-top:4px">Real-time sensors · Anomaly detection · Live control</p>
+</footer>
+
+<script>
+// ========== MACHINE STATE ==========
+var machineRunning = false;
+var powerLevel = 0;
+var targetTemp = 45, targetPress = 101, targetSpeed = 1200, targetVib = 0.05;
+var currentTemp = 20, currentPress = 101, currentSpeed = 0, currentVib = 0;
+var anomalyLog = [];
+var chartData = {temp:[],press:[],speed:[],vib:[],labels:[]};
+var liveChart = null;
+var dataStreamInterval = null;
+
+// ========== LENIS ==========
+var lenis = new Lenis({duration:1.2,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t))},smooth:true});
+function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
+
+// ========== GAUGE UPDATE ==========
+function updateGauge(id,val,max,displayId,unit){
+var pct = Math.min(val/max,1);
+var offset = 314 - (314 * pct);
+var el = document.getElementById(id);if(el) el.style.strokeDashoffset = offset;
+var dl = document.getElementById(displayId);if(dl) dl.textContent = typeof val === 'number' ? (val < 10 ? val.toFixed(2) : Math.round(val)) : val;
+}
+
+// ========== MACHINE TOGGLE ==========
+function toggleMachine(){
+machineRunning = !machineRunning;
+var btn = document.getElementById('btnPower');
+var iconPlay = document.getElementById('iconPlay');
+var iconStop = document.getElementById('iconStop');
+var dot = document.getElementById('statusDot');
+var text = document.getElementById('statusText');
+var label = document.getElementById('machineLabel');
+var indicator = document.getElementById('machineIndicator');
+var gears = document.querySelectorAll('.gear');
+var pipes = document.querySelectorAll('.pipe-flow');
+
+if(machineRunning){
+if(powerLevel === 0) powerLevel = 50;
+btn.className = 'btn-power active';
+iconPlay.style.display = 'none';iconStop.style.display = 'block';
+dot.className = 'w-3 h-3 rounded-full bg-green-500 animate-pulse';
+text.textContent = 'RUNNING';text.className = 'text-xs text-green-400 font-medium';
+label.textContent = 'RUNNING';label.className = 'text-xs text-green-400 font-mono';
+indicator.className = 'w-2 h-2 rounded-full bg-green-500';
+gears.forEach(function(g){g.classList.add('running')});
+pipes.forEach(function(p){p.classList.add('active')});
+showAlert('Machine started at '+powerLevel+'% power','ok');
+startDataStream();
+}else{
+btn.className = 'btn-power stopped';
+iconPlay.style.display = 'block';iconStop.style.display = 'none';
+dot.className = 'w-3 h-3 rounded-full bg-red-500';
+text.textContent = 'STOPPED';text.className = 'text-xs text-red-400 font-medium';
+label.textContent = 'STOPPED';label.className = 'text-xs text-red-400 font-mono';
+indicator.className = 'w-2 h-2 rounded-full bg-red-500';
+gears.forEach(function(g){g.classList.remove('running')});
+pipes.forEach(function(p){p.classList.remove('active')});
+showAlert('Machine stopped','danger');
+stopDataStream();
+}
+}
+
+// ========== EMERGENCY STOP ==========
+function emergencyStop(){
+machineRunning = false;
+powerLevel = 0;
+targetTemp = 45;targetPress = 101;targetSpeed = 1200;targetVib = 0.05;
+currentTemp = 20;currentPress = 101;currentSpeed = 0;currentVib = 0;
+
+var btn = document.getElementById('btnPower');
+btn.className = 'btn-power stopped';
+document.getElementById('iconPlay').style.display = 'block';
+document.getElementById('iconStop').style.display = 'none';
+document.getElementById('statusDot').className = 'w-3 h-3 rounded-full bg-red-500 animate-pulse';
+document.getElementById('statusText').textContent = 'EMERGENCY STOP';
+document.getElementById('statusText').className = 'text-xs text-red-500 font-bold';
+document.getElementById('machineLabel').textContent = 'E-STOP';
+document.getElementById('machineIndicator').className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+
+document.querySelectorAll('.gear').forEach(function(g){g.classList.remove('running')});
+document.querySelectorAll('.pipe-flow').forEach(function(p){p.classList.remove('active')});
+
+setDialRotation(0);
+updatePowerBar(0);
+showAlert('EMERGENCY STOP ACTIVATED','danger');
+stopDataStream();
+addAnomaly('EMERGENCY','Emergency stop triggered',true);
+}
+
+// ========== POWER DIAL ==========
+var dial = document.getElementById('powerDial');
+var isDragging = false;
+
+function setDialRotation(deg){
+dial.style.setProperty('--rotation',deg+'deg');
+}
+
+function setPower(pct){
+powerLevel = pct;
+var deg = (pct/100) * 280;
+setDialRotation(deg);
+updatePowerBar(pct);
+document.getElementById('dialValue').textContent = pct+'%';
+document.getElementById('powerPercent').textContent = pct+'%';
+
+if(pct > 0 && !machineRunning) toggleMachine();
+if(pct === 0 && machineRunning) toggleMachine();
+}
+
+function updatePowerBar(pct){
+var bar = document.getElementById('powerBar');
+bar.style.width = pct+'%';
+if(pct < 30) bar.style.background = '#22c55e';
+else if(pct < 70) bar.style.background = '#f59e0b';
+else bar.style.background = '#ef4444';
+}
+
+dial.addEventListener('mousedown',function(e){isDragging=true});
+dial.addEventListener('touchstart',function(e){isDragging=true});
+
+document.addEventListener('mousemove',function(e){
+if(!isDragging) return;
+updateDialFromEvent(e);
+});
+document.addEventListener('touchmove',function(e){
+if(!isDragging) return;
+updateDialFromEvent(e.touches[0]);
+});
+document.addEventListener('mouseup',function(){isDragging=false});
+document.addEventListener('touchend',function(){isDragging=false});
+
+function updateDialFromEvent(e){
+var rect = dial.getBoundingClientRect();
+var cx = rect.left + rect.width/2;
+var cy = rect.top + rect.height/2;
+var angle = Math.atan2(e.clientX-cx, -(e.clientY-cy)) * (180/Math.PI);
+if(angle < 0) angle += 360;
+angle = Math.max(0, Math.min(280, angle));
+var pct = Math.round((angle/280)*100);
+powerLevel = pct;
+setDialRotation(angle);
+updatePowerBar(pct);
+document.getElementById('dialValue').textContent = pct+'%';
+document.getElementById('powerPercent').textContent = pct+'%';
+
+if(pct > 0 && !machineRunning) toggleMachine();
+if(pct === 0 && machineRunning) toggleMachine();
+}
+
+// ========== SENSOR SIMULATION ==========
+function simulateSensors(){
+try{
+if(!machineRunning){
+currentTemp += (20 - currentTemp) * 0.05;
+currentPress += (101 - currentPress) * 0.05;
+currentSpeed += (0 - currentSpeed) * 0.1;
+currentVib += (0 - currentVib) * 0.1;
+}else{
+var p = powerLevel / 100;
+targetTemp = 40 + (p * 35);
+targetPress = 98 + (p * 15);
+targetSpeed = 800 + (p * 600);
+targetVib = 0.02 + (p * 0.12);
+
+currentTemp += (targetTemp - currentTemp) * 0.1 + (Math.random()-0.5)*2;
+currentPress += (targetPress - currentPress) * 0.1 + (Math.random()-0.5)*1;
+currentSpeed += (targetSpeed - currentSpeed) * 0.1 + (Math.random()-0.5)*20;
+currentVib += (targetVib - currentVib) * 0.1 + (Math.random()-0.5)*0.01;
+
+currentTemp = Math.max(15, Math.min(95, currentTemp));
+currentPress = Math.max(90, Math.min(140, currentPress));
+currentSpeed = Math.max(0, Math.min(1500, currentSpeed));
+currentVib = Math.max(0, Math.min(0.4, currentVib));
+}
+
+updateGauge('gaugeTemp',currentTemp,100,'gaugeTempVal');
+updateGauge('gaugePress',currentPress,150,'gaugePressVal');
+updateGauge('gaugeSpeed',currentSpeed,1500,'gaugeSpeedVal');
+updateGauge('gaugeVib',currentVib*1000,500,'gaugeVibVal');
+
+checkAnomalies();
+updateChart();
+sendDataToServer();
+}catch(e){console.log('Sim error:',e)}
+}
+
+// ========== ANOMALY DETECTION ==========
+function checkAnomalies(){
+if(!machineRunning) return;
+if(currentTemp > 55) addAnomaly('TEMPERATURE','High temperature: '+currentTemp.toFixed(1)+'°C',true);
+if(currentPress > 110) addAnomaly('PRESSURE','High pressure: '+currentPress.toFixed(1)+' kPa',true);
+if(currentSpeed < 1000 && powerLevel > 30) addAnomaly('SPEED','Low speed: '+Math.round(currentSpeed)+' RPM',true);
+if(currentVib > 0.10) addAnomaly('VIBRATION','High vibration: '+currentVib.toFixed(3)+' mm',true);
+}
+
+function addAnomaly(type,msg,isDanger){
+var now = new Date();
+var time = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+var entry = {time:time,type:type,msg:msg,danger:isDanger};
+
+var duplicate = anomalyLog.find(function(a){return a.type===type && (now-a.lastSeen)<5000});
+if(duplicate) return;
+entry.lastSeen = now;
+
+anomalyLog.unshift(entry);
+if(anomalyLog.length > 20) anomalyLog.pop();
+
+renderAnomalyLog();
+showAlert((isDanger?'⚠️ ':'⚡ ')+type+': '+msg, isDanger?'danger':'warning');
+document.getElementById('anomalyCount').textContent = anomalyLog.length+' issues detected';
+}
+
+function renderAnomalyLog(){
+var el = document.getElementById('anomalyLog');
+el.innerHTML = anomalyLog.map(function(a){
+var cls = a.danger ? 'border-red-500/20 bg-red-500/5' : 'border-amber-500/20 bg-amber-500/5';
+var txt = a.danger ? 'text-red-400' : 'text-amber-400';
+return '<div class="flex items-center gap-3 text-xs p-2 rounded-lg border '+cls+'"><span class="text-slate-500 font-mono w-16">'+a.time+'</span><span class="'+txt+' font-semibold w-20">'+a.type+'</span><span class="text-slate-400">'+a.msg+'</span></div>';
+}).join('');
+}
+
+// ========== ALERT BANNER ==========
+function showAlert(msg,type){
+var el = document.getElementById('alertBanner');
+el.className = 'alert-banner alert-'+type+' show';
+el.textContent = msg;
+setTimeout(function(){el.classList.remove('show')},3000);
+}
+
+// ========== DATA STREAM ==========
+function startDataStream(){
+if(dataStreamInterval) return;
+dataStreamInterval = setInterval(function(){
+var stream = document.getElementById('dataStream');
+var line = '['+new Date().toLocaleTimeString()+'] T:'+currentTemp.toFixed(1)+' P:'+currentPress.toFixed(1)+' S:'+Math.round(currentSpeed)+' V:'+currentVib.toFixed(3);
+stream.innerHTML = '<div>'+line+'</div>' + stream.innerHTML;
+if(stream.children.length > 15) stream.removeChild(stream.lastChild);
+},500);
+}
+function stopDataStream(){
+if(dataStreamInterval){clearInterval(dataStreamInterval);dataStreamInterval=null}
+}
+
+// ========== LIVE CHART ==========
+function initChart(){
+var ctx = document.getElementById('liveChart').getContext('2d');
+liveChart = new Chart(ctx,{type:'line',data:{labels:[],datasets:[
+{label:'Temp °C',data:[],borderColor:'#ef4444',borderWidth:1.5,pointRadius:0,tension:0.3},
+{label:'Pressure kPa',data:[],borderColor:'#0ea5e9',borderWidth:1.5,pointRadius:0,tension:0.3},
+{label:'Speed ÷10',data:[],borderColor:'#22c55e',borderWidth:1.5,pointRadius:0,tension:0.3},
+{label:'Vibration ×100',data:[],borderColor:'#f59e0b',borderWidth:1.5,pointRadius:0,tension:0.3}
+]},options:{responsive:true,animation:false,plugins:{legend:{labels:{color:'#64748b',font:{size:10},usePointStyle:true,pointStyleWidth:6}}},scales:{x:{display:false},y:{grid:{color:'#1e293b'},ticks:{color:'#475569',font:{size:10}}}}}});
+}
+
+function updateChart(){
+if(!liveChart) return;
+var now = new Date().toLocaleTimeString();
+chartData.labels.push(now);
+chartData.temp.push(currentTemp);
+chartData.press.push(currentPress);
+chartData.speed.push(currentSpeed/10);
+chartData.vib.push(currentVib*100);
+
+if(chartData.labels.length > 60){
+chartData.labels.shift();chartData.temp.shift();chartData.press.shift();chartData.speed.shift();chartData.vib.shift();
+}
+
+liveChart.data.labels = chartData.labels;
+liveChart.data.datasets[0].data = chartData.temp;
+liveChart.data.datasets[1].data = chartData.press;
+liveChart.data.datasets[2].data = chartData.speed;
+liveChart.data.datasets[3].data = chartData.vib;
+liveChart.update('none');
+}
+
+// ========== SEND DATA TO SERVER ==========
+function sendDataToServer(){
+var data = {
+running: machineRunning,
+power: powerLevel,
+temperature: Math.round(currentTemp*10)/10,
+pressure: Math.round(currentPress*10)/10,
+speed: Math.round(currentSpeed),
+vibration: Math.round(currentVib*10000)/10000,
+anomalies: anomalyLog.slice(0,10),
+timestamp: new Date().toISOString()
+};
+fetch('/api/sensors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(function(){});
+}
+
+// ========== SPLASH SCREEN ==========
+var splashBar=document.getElementById('splashBar');
+var splashEl=document.getElementById('splash');
+var splashPct=0;
+var splashInterval=setInterval(function(){
+splashPct+=Math.random()*15+5;
+if(splashPct>100)splashPct=100;
+if(splashBar)splashBar.style.width=splashPct+'%';
+if(splashPct>=100){
+clearInterval(splashInterval);
+setTimeout(function(){
+if(splashEl)splashEl.style.opacity='0';
+setTimeout(function(){if(splashEl)splashEl.style.display='none'},800);
+},300);
+}
+},200);
+
+// ========== INIT ==========
+try{initChart();}catch(e){console.log('Chart init error:',e)}
+setInterval(simulateSensors, 500);
+setTimeout(function(){
+try{
+if(!machineRunning){
+powerLevel = 50;
+var pv = document.getElementById('powerVal');if(pv) pv.textContent = '50%';
+var pl = document.getElementById('powerLevel');if(pl) pl.style.height = '50%';
+var dial = document.getElementById('powerDial');if(dial) dial.style.transform = 'rotate('+((50/100)*280)+'deg)';
+toggleMachine();
+}
+}catch(e){console.log('Auto-start error:',e)}
+}, 800);
+</script>
+</body>
+</html>
