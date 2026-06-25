@@ -17,8 +17,13 @@
 body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;overflow-x:hidden;min-height:100vh}
 
 /* MACHINE */
-.machine-body{background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:2px solid #334155;border-radius:24px;position:relative;overflow:hidden}
-.machine-body::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22d3ee);border-radius:24px 24px 0 0}
+.machine-body{background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border:2px solid #334155;border-radius:24px;position:relative;overflow:hidden;transition:all 0.5s ease}
+.machine-body::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22d3ee);border-radius:24px 24px 0 0;transition:all 0.5s ease}
+.machine-body.power-high{border-color:#f97316;box-shadow:0 0 30px rgba(249,115,22,0.3)}
+.machine-body.power-high::before{background:linear-gradient(90deg,#f97316,#fb923c,#fdba74)}
+.machine-body.power-critical{border-color:#ef4444;box-shadow:0 0 40px rgba(239,68,68,0.4);animation:pulse-red 1.5s ease-in-out infinite}
+.machine-body.power-critical::before{background:linear-gradient(90deg,#ef4444,#f87171,#fca5a5)}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 30px rgba(239,68,68,0.3)}50%{box-shadow:0 0 50px rgba(239,68,68,0.6)}}
 
 /* GEARS */
 .gear{position:absolute;border-radius:50%;border:3px solid #475569}
@@ -402,6 +407,12 @@ bar.style.width = pct+'%';
 if(pct < 30) bar.style.background = '#22c55e';
 else if(pct < 70) bar.style.background = '#f59e0b';
 else bar.style.background = '#ef4444';
+var machineBody = document.querySelector('.machine-body');
+if(machineBody){
+machineBody.classList.remove('power-high','power-critical');
+if(pct >= 90) machineBody.classList.add('power-critical');
+else if(pct >= 70) machineBody.classList.add('power-high');
+}
 }
 
 dial.addEventListener('mousedown',function(e){isDragging=true});
@@ -466,6 +477,7 @@ updateGauge('gaugeTemp',currentTemp,100,'gaugeTempVal');
 updateGauge('gaugePress',currentPress,150,'gaugePressVal');
 updateGauge('gaugeSpeed',currentSpeed,1500,'gaugeSpeedVal');
 updateGauge('gaugeVib',currentVib*1000,500,'gaugeVibVal');
+document.getElementById('gaugeVibVal').textContent=currentVib.toFixed(3);
 
 checkAnomalies();
 updateChart();
@@ -601,7 +613,8 @@ setTimeout(function(){
 try{
 if(!machineRunning){
 powerLevel = 50;
-var pv = document.getElementById('powerVal');if(pv) pv.textContent = '50%';
+var pv = document.getElementById('powerPercent');if(pv) pv.textContent = '50%';
+var dv = document.getElementById('dialValue');if(dv) dv.textContent = '50%';
 var pl = document.getElementById('powerLevel');if(pl) pl.style.height = '50%';
 var dial = document.getElementById('powerDial');if(dial) dial.style.transform = 'rotate('+((50/100)*280)+'deg)';
 toggleMachine();

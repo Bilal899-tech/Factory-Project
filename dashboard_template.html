@@ -83,119 +83,8 @@ canvas{max-width:100%}
 
 <div class="max-w-6xl mx-auto px-6 pb-20 space-y-10">
 
-<!-- OVERVIEW -->
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-sky-100 flex items-center justify-center text-sky-600 text-sm">📊</span>
-Dataset Overview
-</h2>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-<div class="card text-center"><div class="stat-num" id="totalRows">—</div><div class="text-xs text-gray-400 mt-2 font-medium">Total Data Points</div></div>
-<div class="card text-center"><div class="stat-num text-2xl" id="dateRange">—</div><div class="text-xs text-gray-400 mt-2 font-medium">Date Range</div></div>
-<div class="card text-center"><div class="stat-num">4</div><div class="text-xs text-gray-400 mt-2 font-medium">Sensors Monitored</div></div>
-<div class="card text-center"><div class="stat-num" id="totalAnomalies">—</div><div class="text-xs text-gray-400 mt-2 font-medium">Total Anomalies</div></div>
-</div>
-</section>
-
-<!-- SENSOR STATS -->
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-sky-100 flex items-center justify-center text-sky-600 text-sm">🌡️</span>
-Sensor Statistics <span class="text-xs font-normal text-gray-400 ml-2">NumPy Calculations</span>
-</h2>
-<div class="grid md:grid-cols-2 gap-5">
-<div class="card" id="tempStats"><h3 class="text-red-500 font-semibold mb-1">Temperature (°C)</h3><p class="text-[11px] text-gray-400 mb-3">np.mean, np.std, np.median</p><div class="text-xs text-gray-400">Loading...</div></div>
-<div class="card" id="pressStats"><h3 class="text-sky-500 font-semibold mb-1">Pressure (kPa)</h3><p class="text-[11px] text-gray-400 mb-3">np.mean, np.std, np.median</p><div class="text-xs text-gray-400">Loading...</div></div>
-<div class="card" id="speedStats"><h3 class="text-green-500 font-semibold mb-1">Speed (RPM)</h3><p class="text-[11px] text-gray-400 mb-3">np.mean, np.std, np.median</p><div class="text-xs text-gray-400">Loading...</div></div>
-<div class="card" id="vibStats"><h3 class="text-amber-500 font-semibold mb-1">Vibration (mm)</h3><p class="text-[11px] text-gray-400 mb-3">np.mean, np.std, np.median</p><div class="text-xs text-gray-400">Loading...</div></div>
-</div>
-</section>
-
-<!-- ANOMALIES -->
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-500 text-sm">🚨</span>
-Anomaly Detection <span class="text-xs font-normal text-gray-400 ml-2">NumPy Filtering</span>
-</h2>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-<div class="card text-center border-red-200 bg-red-50/50"><div class="text-3xl font-extrabold text-red-500" id="anomTemp">—</div><div class="text-[11px] text-gray-400 mt-1">Temp &gt; 55°C</div><div class="text-[10px] text-red-400 mt-1">df[df['Temp'] &gt; 55]</div></div>
-<div class="card text-center border-red-200 bg-red-50/50"><div class="text-3xl font-extrabold text-red-500" id="anomPress">—</div><div class="text-[11px] text-gray-400 mt-1">Pressure &gt; 110</div><div class="text-[10px] text-red-400 mt-1">df[df['Press'] &gt; 110]</div></div>
-<div class="card text-center border-red-200 bg-red-50/50"><div class="text-3xl font-extrabold text-red-500" id="anomSpeed">—</div><div class="text-[11px] text-gray-400 mt-1">Speed &lt; 1000</div><div class="text-[10px] text-red-400 mt-1">df[df['Speed'] &lt; 1000]</div></div>
-<div class="card text-center border-red-200 bg-red-50/50"><div class="text-3xl font-extrabold text-red-500" id="anomVib">—</div><div class="text-[11px] text-gray-400 mt-1">Vibration &gt; 0.10</div><div class="text-[10px] text-red-400 mt-1">df[df['Vib'] &gt; 0.10]</div></div>
-</div>
-</section>
-
-<!-- CHARTS -->
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 text-sm">📈</span>
-Hourly Sensor Readings <span class="text-xs font-normal text-gray-400 ml-2">Pandas resample('1h')</span>
-</h2>
-<div class="card"><canvas id="hourlyChart" height="300"></canvas></div>
-</section>
-
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600 text-sm">📊</span>
-Daily Averages <span class="text-xs font-normal text-gray-400 ml-2">Pandas groupby()</span>
-</h2>
-<div class="grid md:grid-cols-2 gap-5">
-<div class="card"><canvas id="dailyTempChart" height="250"></canvas></div>
-<div class="card"><canvas id="dailySpeedChart" height="250"></canvas></div>
-</div>
-</section>
-
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600 text-sm">🎯</span>
-24-Hour Pattern <span class="text-xs font-normal text-gray-400 ml-2">Pandas groupby('Hour')</span>
-</h2>
-<div class="card"><canvas id="hourlyPatternChart" height="280"></canvas></div>
-</section>
-
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 text-sm">📉</span>
-Trend Analysis <span class="text-xs font-normal text-gray-400 ml-2">NumPy np.polyfit()</span>
-</h2>
-<div class="grid md:grid-cols-2 gap-5">
-<div class="card"><canvas id="trendTempChart" height="250"></canvas></div>
-<div class="card"><canvas id="trendSpeedChart" height="250"></canvas></div>
-</div>
-</section>
-
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-600 text-sm">🔗</span>
-Correlation Matrix <span class="text-xs font-normal text-gray-400 ml-2">NumPy corrcoef()</span>
-</h2>
-<div class="card"><canvas id="correlationChart" height="280"></canvas></div>
-</section>
-
-<!-- PYTHON CODE SHOWCASE -->
-<section class="rv">
-<h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
-<span class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-sm">🐍</span>
-How It Works
-</h2>
-<div class="grid md:grid-cols-3 gap-5">
-<div class="card">
-<div class="text-xs font-mono text-sky-600 bg-sky-50 rounded-lg px-3 py-2 mb-3 border border-sky-100">generate_data.py</div>
-<p class="text-sm text-gray-600">Generates 10,080 rows of factory sensor data using <strong>NumPy random distributions</strong> with controlled anomalies.</p>
-</div>
-<div class="card">
-<div class="text-xs font-mono text-cyan-600 bg-cyan-50 rounded-lg px-3 py-2 mb-3 border border-cyan-100">analyze_sensors.py</div>
-<p class="text-sm text-gray-600">Analyzes data with <strong>NumPy</strong> (mean, std, polyfit) and <strong>Pandas</strong> (groupby, resample, corr).</p>
-</div>
-<div class="card">
-<div class="text-xs font-mono text-green-600 bg-green-50 rounded-lg px-3 py-2 mb-3 border border-green-100">build_dashboard.py</div>
-<p class="text-sm text-gray-600">Injects JSON analysis into HTML template. <strong>Python generates the dashboard</strong>, not JavaScript.</p>
-</div>
-</div>
-</section>
-
 <!-- LIVE MACHINE DATA -->
-<section class="rv" id="liveSection" style="display:none">
+<section class="rv" id="liveSection">
 <h2 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
 <span class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600 text-sm">🔴</span>
 Live Machine Data <span class="text-xs font-normal text-gray-400 ml-2">Connected to port 9000</span>
@@ -279,8 +168,6 @@ Live Machine Data <span class="text-xs font-normal text-gray-400 ml-2">Connected
 
 <!-- DATA + SCRIPTS -->
 <script>
-const DATA = /*DATA_JSON*/null;
-
 // LENIS SMOOTH SCROLL
 const lenis = new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smooth:true});
 function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
@@ -310,33 +197,52 @@ if(ctx3)livePowerChart=new Chart(ctx3,{type:'line',data:{labels:[],datasets:[
 function fetchLiveData(){
 fetch('/api/sensors').then(function(r){return r.json()}).then(function(d){
 document.getElementById('liveSection').style.display='block';
-document.getElementById('liveTemp').textContent=d.temperature!==undefined?d.temperature:'—';
-document.getElementById('livePress').textContent=d.pressure!==undefined?d.pressure:'—';
-document.getElementById('liveSpeed').textContent=d.speed!==undefined?d.speed:'—';
-document.getElementById('liveVib').textContent=d.vibration!==undefined?d.vibration:'—';
+if(d.running){
+document.getElementById('liveTemp').textContent=d.temperature!==undefined?d.temperature:'0';
+document.getElementById('livePress').textContent=d.pressure!==undefined?d.pressure:'0';
+document.getElementById('liveSpeed').textContent=d.speed!==undefined?d.speed:'0';
+document.getElementById('liveVib').textContent=d.vibration!==undefined?d.vibration:'0';
 document.getElementById('livePower').textContent=(d.power||0)+'%';
 document.getElementById('livePowerBar').style.width=(d.power||0)+'%';
-if(d.running&&d.power>75)document.getElementById('livePowerBar').className='bg-red-500 h-4 rounded-full transition-all duration-500';
-else if(d.running&&d.power>50)document.getElementById('livePowerBar').className='bg-amber-500 h-4 rounded-full transition-all duration-500';
-else document.getElementById('livePowerBar').className='bg-purple-500 h-4 rounded-full transition-all duration-500';
-if(d.running){totalRunTime++}
+if(d.power>90)document.getElementById('livePowerBar').className='bg-red-500 h-4 rounded-full transition-all duration-500';
+else if(d.power>70)document.getElementById('livePowerBar').className='bg-orange-500 h-4 rounded-full transition-all duration-500';
+else document.getElementById('livePowerBar').className='bg-green-500 h-4 rounded-full transition-all duration-500';
+totalRunTime++;
 if(d.anomalies&&d.anomalies.length>anomalyCount){anomalyCount=d.anomalies.length}
 var uptime=liveData.labels.length>0?Math.round((totalRunTime/liveData.labels.length)*100):0;
-var eff=d.running?Math.round((d.speed/2500)*(100-Math.abs(d.vibration*1000-50))*0.01):0;
+var eff=Math.round((d.speed/2500)*(100-Math.abs(d.vibration*1000-50))*0.01);
 if(eff>100)eff=100;if(eff<0)eff=0;
 document.getElementById('liveUptime').textContent=uptime+'%';
 document.getElementById('liveAnomalyCount').textContent=anomalyCount;
 document.getElementById('liveEfficiency').textContent=eff+'%';
 var dot=document.getElementById('liveStatusDot');var txt=document.getElementById('liveStatusText');
-if(d.running){dot.className='w-2 h-2 rounded-full bg-green-500 animate-pulse';txt.textContent='Machine Running — Power '+d.power+'%'}
-else{dot.className='w-2 h-2 rounded-full bg-gray-400';txt.textContent='Machine Stopped'}
+dot.className='w-2 h-2 rounded-full bg-green-500 animate-pulse';
+txt.textContent='Machine Running — Power '+d.power+'%';
 var now=new Date().toLocaleTimeString();
 liveData.labels.push(now);liveData.temp.push(d.temperature);liveData.press.push(d.pressure);liveData.speed.push(d.speed);liveData.vib.push(d.vibration);liveData.power.push(d.power);
 if(liveData.labels.length>30){liveData.labels.shift();liveData.temp.shift();liveData.press.shift();liveData.speed.shift();liveData.vib.shift();liveData.power.shift()}
 if(liveChart){liveChart.data.labels=liveData.labels;liveChart.data.datasets[0].data=liveData.temp;liveChart.data.datasets[1].data=liveData.press;liveChart.data.datasets[2].data=liveData.speed.map(function(v){return v/100});liveChart.data.datasets[3].data=liveData.vib.map(function(v){return v*1000});liveChart.update('none')}
 if(liveTempChart){liveTempChart.data.labels=liveData.labels;liveTempChart.data.datasets[0].data=liveData.temp;liveTempChart.update('none')}
 if(livePowerChart){livePowerChart.data.labels=liveData.labels;livePowerChart.data.datasets[0].data=liveData.power;livePowerChart.data.datasets[1].data=liveData.speed;livePowerChart.update('none')}
-}).catch(function(e){console.log('Fetch error:',e)});
+}else{
+document.getElementById('liveTemp').textContent='0';
+document.getElementById('livePress').textContent='0';
+document.getElementById('liveSpeed').textContent='0';
+document.getElementById('liveVib').textContent='0';
+document.getElementById('livePower').textContent='0%';
+document.getElementById('livePowerBar').style.width='0%';
+document.getElementById('liveUptime').textContent='0%';
+document.getElementById('liveAnomalyCount').textContent='0';
+document.getElementById('liveEfficiency').textContent='0%';
+var dot=document.getElementById('liveStatusDot');var txt=document.getElementById('liveStatusText');
+dot.className='w-2 h-2 rounded-full bg-gray-400';
+txt.textContent='Machine Stopped — Waiting for connection';
+}
+}).catch(function(e){
+document.getElementById('liveSection').style.display='block';
+document.getElementById('liveStatusDot').className='w-2 h-2 rounded-full bg-yellow-400';
+document.getElementById('liveStatusText').textContent='Connecting to machine...';
+});
 }
 setInterval(fetchLiveData,1000);
 
@@ -370,75 +276,9 @@ gsap.fromTo(el,{opacity:0,y:50},{opacity:1,y:0,duration:0.8,ease:'power3.out',sc
 });
 }
 
-if(!DATA){
-document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:Inter,sans-serif"><div class="text-center"><h1 style="font-size:1.5rem;font-weight:700;color:#1a1a2e;margin-bottom:0.5rem">No Data Found</h1><p style="color:#94a3b8;font-size:0.875rem;margin-bottom:1rem">Run these commands first:</p><code style="background:#f1f5f9;padding:12px 20px;border-radius:12px;display:inline-block;font-size:0.8rem;color:#334155">python generate_data.py<br>python analyze_sensors.py<br>python build_dashboard.py</code></div></div>';
-}else{
-document.getElementById('totalRows').textContent=DATA.total_rows.toLocaleString();
-document.getElementById('dateRange').textContent=DATA.date_range;
-document.getElementById('totalAnomalies').textContent=Object.values(DATA.anomalies).reduce((a,b)=>a+b,0);
-document.getElementById('anomTemp').textContent=DATA.anomalies.Temperature;
-document.getElementById('anomPress').textContent=DATA.anomalies.Pressure;
-document.getElementById('anomSpeed').textContent=DATA.anomalies.Speed;
-document.getElementById('anomVib').textContent=DATA.anomalies.Vibration;
-
-function statHTML(s){
-return'<div class="grid grid-cols-3 gap-2 text-center mt-4"><div><div class="text-lg font-bold text-gray-900">'+s.mean+'</div><div class="text-[10px] text-gray-400">Mean</div></div><div><div class="text-lg font-bold text-gray-900">'+s.std+'</div><div class="text-[10px] text-gray-400">Std Dev</div></div><div><div class="text-lg font-bold text-gray-900">'+s.median+'</div><div class="text-[10px] text-gray-400">Median</div></div></div><div class="grid grid-cols-2 gap-2 text-center mt-3"><div><div class="text-sm font-semibold text-green-500">'+s.min+'</div><div class="text-[10px] text-gray-400">Min</div></div><div><div class="text-sm font-semibold text-red-500">'+s.max+'</div><div class="text-[10px] text-gray-400">Max</div></div></div>';
-}
-document.getElementById('tempStats').innerHTML+=statHTML(DATA.stats.Temperature);
-document.getElementById('pressStats').innerHTML+=statHTML(DATA.stats.Pressure);
-document.getElementById('speedStats').innerHTML+=statHTML(DATA.stats.Speed);
-document.getElementById('vibStats').innerHTML+=statHTML(DATA.stats.Vibration);
-
-Chart.defaults.color='#94a3b8';Chart.defaults.borderColor='#f1f5f9';Chart.defaults.font.family='Inter';
-
-new Chart(document.getElementById('hourlyChart'),{type:'line',data:{labels:DATA.chart_data.timestamps.map(function(t){return t.substring(5,16)}),datasets:[
-{label:'Temperature',data:DATA.chart_data.temperature,borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,0.05)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},
-{label:'Pressure',data:DATA.chart_data.pressure,borderColor:'#0ea5e9',backgroundColor:'rgba(14,165,233,0.05)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},
-{label:'Speed (÷10)',data:DATA.chart_data.speed.map(function(v){return v/10}),borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.05)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},
-{label:'Vibration (×100)',data:DATA.chart_data.vibration.map(function(v){return v*100}),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.05)',fill:true,tension:0.4,pointRadius:0,borderWidth:2}
-]},options:{responsive:true,interaction:{intersect:false,mode:'index'},plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyleWidth:8,font:{size:11},padding:16}}},scales:{x:{display:false},y:{grid:{color:'#f1f5f9'}}}}});
-
-new Chart(document.getElementById('dailyTempChart'),{type:'bar',data:{labels:DATA.daily_data.dates,datasets:[{label:'Avg Temperature (°C)',data:DATA.daily_data.temperature,backgroundColor:'rgba(239,68,68,0.7)',borderRadius:8,barThickness:36}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
-
-new Chart(document.getElementById('dailySpeedChart'),{type:'bar',data:{labels:DATA.daily_data.dates,datasets:[{label:'Avg Speed (RPM)',data:DATA.daily_data.speed,backgroundColor:'rgba(34,197,94,0.7)',borderRadius:8,barThickness:36}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
-
-new Chart(document.getElementById('hourlyPatternChart'),{type:'radar',data:{labels:DATA.hourly_avg_data.hours,datasets:[
-{label:'Temperature',data:DATA.hourly_avg_data.temperature,borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,0.08)',pointRadius:3,pointBackgroundColor:'#ef4444'},
-{label:'Pressure',data:DATA.hourly_avg_data.pressure,borderColor:'#0ea5e9',backgroundColor:'rgba(14,165,233,0.08)',pointRadius:3,pointBackgroundColor:'#0ea5e9'},
-{label:'Speed (÷10)',data:DATA.hourly_avg_data.speed.map(function(v){return v/10}),borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',pointRadius:3,pointBackgroundColor:'#22c55e'}
-]},options:{responsive:true,scales:{r:{ticks:{display:false},grid:{color:'#e2e8f0'},angleLines:{color:'#e2e8f0'},pointLabels:{font:{size:10}}}},plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyleWidth:8,font:{size:11}}}}}});
-
-var trendX=DATA.chart_data.timestamps.map(function(_,i){return i});
-var trendTempY=DATA.chart_data.temperature;
-var mT=(trendTempY[trendTempY.length-1]-trendTempY[0])/trendTempY.length;
-var trendTempLine=trendX.map(function(x){return trendTempY[0]+mT*x});
-new Chart(document.getElementById('trendTempChart'),{type:'line',data:{labels:DATA.chart_data.timestamps.map(function(t){return t.substring(5,16)}),datasets:[
-{label:'Actual',data:trendTempY,borderColor:'#ef4444',borderWidth:1.5,pointRadius:0,tension:0.3},
-{label:'Trend',data:trendTempLine,borderColor:'#f59e0b',borderWidth:2,borderDash:[6,4],pointRadius:0}
-]},options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyleWidth:8,font:{size:11}}}},scales:{x:{display:false},y:{grid:{color:'#f1f5f9'}}}}});
-
-var trendSpeedY=DATA.chart_data.speed;
-var mS=(trendSpeedY[trendSpeedY.length-1]-trendSpeedY[0])/trendSpeedY.length;
-var trendSpeedLine=trendX.map(function(x){return trendSpeedY[0]+mS*x});
-new Chart(document.getElementById('trendSpeedChart'),{type:'line',data:{labels:DATA.chart_data.timestamps.map(function(t){return t.substring(5,16)}),datasets:[
-{label:'Actual',data:trendSpeedY,borderColor:'#22c55e',borderWidth:1.5,pointRadius:0,tension:0.3},
-{label:'Trend',data:trendSpeedLine,borderColor:'#f59e0b',borderWidth:2,borderDash:[6,4],pointRadius:0}
-]},options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyleWidth:8,font:{size:11}}}},scales:{x:{display:false},y:{grid:{color:'#f1f5f9'}}}}});
-
-var corrLabels=['Temp vs Press','Temp vs Speed','Temp vs Vib','Press vs Speed','Press vs Vib','Speed vs Vib'];
-var corrValues=[
-DATA.correlation.Temperature.Pressure,
-DATA.correlation.Temperature.Speed,
-DATA.correlation.Temperature.Vibration,
-DATA.correlation.Pressure.Speed,
-DATA.correlation.Pressure.Vibration,
-DATA.correlation.Speed.Vibration
-];
-new Chart(document.getElementById('correlationChart'),{type:'bar',data:{labels:corrLabels,datasets:[{label:'Correlation',data:corrValues.map(function(v){return Math.round(v*1000)/1000}),backgroundColor:corrValues.map(function(v){return v>0.05?'rgba(34,197,94,0.7)':v<-0.05?'rgba(239,68,68,0.7)':'rgba(148,163,184,0.5)'}),borderRadius:8,barThickness:36}]},options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{min:-0.02,max:0.02,grid:{color:'#f1f5f9'}},y:{grid:{display:false}}}}});
-
 initAnimations();
 initLiveData();
-}
+</script>
 </script>
 </body>
 </html>
